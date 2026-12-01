@@ -1,8 +1,14 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/HarperZ9/build-color/main/docs/art/hero-dark.svg">
-  <img src="https://raw.githubusercontent.com/HarperZ9/build-color/main/docs/art/hero-light.svg" alt="build-color: Python color-science workbench: convert, adapt, appear, map, measure. Parallel rays pass through a lens drawn in fine lines, gather at a bright core and spread out past it." width="100%">
-</picture>
+<p align="center">
+  <a href="https://harperz9.github.io/">
+    <img src="docs/media/banner-build-color.svg" alt="build-color: Python color-science library, CLI, and HDR tone-mapping workbench." width="100%">
+  </a>
+</p>
 
+<p align="center">
+  Part of the <a href="https://harperz9.github.io/">HarperZ9 five-flagship ecosystem</a> |
+  Flagship: <a href="https://github.com/HarperZ9/superframe">Superframe (The Playground)</a> |
+  <a href="docs/media/ecosystem-plate.svg">Ecosystem architecture plate</a>
+</p>
 
 # build-color
 
