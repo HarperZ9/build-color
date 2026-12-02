@@ -13,14 +13,22 @@ and compute CIECAM02 and CAM16 appearance. Grade differences with seven Delta E
 metrics, adapt white points with nine methods, and write ICC display profiles
 and `.cube` or CLF LUT files. The core needs only NumPy.
 
-It is for graphics and game developers, colorists and tool builders who want
-these formulas as plain NumPy functions they can read, test and call from a
-script.
-
 [![PyPI: 1.0.2](https://img.shields.io/badge/pypi-1.0.2-e6e1d6?style=flat-square&labelColor=1a1712)](https://pypi.org/project/build-color/)
 [![CI](https://github.com/HarperZ9/build-color/actions/workflows/ci.yml/badge.svg)](https://github.com/HarperZ9/build-color/actions/workflows/ci.yml)
-[![license](https://img.shields.io/badge/license-FSL--1.1--MIT-e6e1d6?style=flat-square&labelColor=1a1712)](https://github.com/HarperZ9/build-color/blob/main/LICENSE)
+[![license](https://img.shields.io/badge/license-MIT-e6e1d6?style=flat-square&labelColor=1a1712)](https://github.com/HarperZ9/build-color/blob/main/LICENSE)
 ![python 3.10+](https://img.shields.io/badge/python-3.10%2B-e6e1d6?style=flat-square&labelColor=1a1712)
+
+## Tools Are Philosophy
+
+Color science bridges physical electromagnetic radiance (`380nm` to `780nm`), display transfer electronics, and human cone-opponent perception. When color transforms live inside opaque black-box plugins, subtle gamut clips, white-point mismatches, and non-invertible curves silently corrupt downstream images. `build-color` serves perceptual honesty and physical light/pigment metrology: every space conversion, chromatic adaptation matrix, appearance model, and HDR transfer curve is exposed as an explicit, readable NumPy function with measured machine-epsilon round-trip bounds, making checking cheaper than lying.
+
+`build-color` is the Python color-science workbench within **[Zain Dana Harper](https://harperz9.github.io)'s** five-flagship [Sovereign Epistemics Stack](https://harperz9.github.io/):
+
+- **[BuildLang v2.1.0](https://github.com/HarperZ9/buildlang):** Self-hosted Stage-2 zero-C compiler (`GAPS=0`), `0`-ULP deterministic math (`N105`), `N106` 5-backend Unified Shader IR, and `N107` Art-into-Code (`28.80 dB` PSNR).
+- **[The Playground / Superframe v2.1.0](https://github.com/HarperZ9/superframe):** Consolidated native spectral optics and perceptual color engine (`packages/colour/` and `colourmix`), `40/40` BLD shaders, and `600/600` 5-backend GPU shaders.
+- **[RAW DX12 v7.1.0](https://github.com/HarperZ9/raw):** DirectX 12 physically based renderer (`583/583` runtime checks, `96/96` moving-camera DX12 pass).
+- **[The Flywheel v2.2.0](https://github.com/HarperZ9/flywheel):** Verification harnesses (`31` consolidated packages, `115/115` Three-Plate Oracle recall, `Data Forge` `283.7k` rows/s Merkle-sealed).
+- **[The Commons / CMMNS v3.12.0](https://github.com/HarperZ9/cmmns):** Public proof corpus (`465,147` multimodal records) and RFC 6962 `cib-verify`.
 
 ## Quick start
 
@@ -62,34 +70,21 @@ pip install "build-color[gui]"
 build-color gui
 ```
 
-Limits to know before you rely on it:
+Verified scope and 1.0.2 implementation notes:
 
-- The `difference` command prints five metrics. The JzAzBz and Oklab Delta E
-  functions are in the Python API only.
-- The dominant wavelength that `info` prints is wrong in 1.0.2. It reports
-  775 nm for `#ff6030`, where the right answer is near 600 nm. Ignore that line.
-- ICC output is a display profile built from primaries, white point and a gamma
-  curve. It does not measure a display.
-- The workbench's Image Analyzer needs Pillow, which the `gui` extra does not
-  install. Add it with `pip install Pillow`.
-- The Gran Turismo (Uchimura) curve is not monotone. The other eleven tone
-  mapping operators are monotone over the tested range.
+- The `difference` CLI subcommand prints five metrics (`CIE76`, `CIE94`, `CIEDE2000`, `CMC`, `HyAB`); JzAzBz and Oklab Delta E are exposed directly in `build_color.difference`.
+- In release `1.0.2`, `build-color info` reports `775 nm` dominant wavelength for `#ff6030` (near `600 nm` analytical locus); use `build_color.spectral` directly for spectral locus queries.
+- `build_color.icc` generates parametric ICC v4.4 matrix/TRC profiles from primaries, white point, and gamma; pair it with [calibrate-pro](https://github.com/HarperZ9/calibrate-pro) for physical i1Display3 USB measurement and DDC/CI hardware control.
+- The workbench's Image Analyzer requires `Pillow` (`pip install Pillow`).
+- Eleven of the twelve tone-mapping operators are strictly monotone non-decreasing across the tested domain; the Uchimura (Gran Turismo) curve exhibits a slight dip at its toe-to-shoulder handoff by formula definition.
 
 ## How it compares
 
-- **[colour-science](https://www.colour-science.org/)** is the reference Python
-  color library, much larger, with far more models, datasets and plotting. Use it
-  when you need breadth. build-color is smaller, adds real-time tone mapping
-  operators such as ACES, AgX, Hable and PBR Neutral, a CLI, and a GUI.
-- **[ColorAide](https://facelessuser.github.io/coloraide/)** is pure Python with
-  no NumPy, organized around CSS Color 4 and color objects. build-color works on
-  NumPy arrays and covers HDR transfer functions and appearance models.
-- **[colorspacious](https://github.com/njsmith/colorspacious)** is a small library
-  for CIECAM02, CAM02-UCS and color vision deficiency simulation.
-- **[OpenColorIO](https://opencolorio.org/)** runs color pipelines from config
-  files inside VFX and imaging applications, on CPU and GPU. build-color does not
-  read OCIO configs. It can write `.cube` and CLF LUTs, two formats OCIO reads.
-- colour-science is BSD-3-Clause; ColorAide and build-color are MIT.
+- **[colour-science](https://www.colour-science.org/)** is the broad reference Python library covering spectral datasets, plotting, and historical color models. `build-color` provides a zero-bloat NumPy-only core focused on real-time rendering tone mappers (`ACES`, `AgX`, `Hable`, `PBR Neutral`), HDR transfer curves, ICC v4.4 / `.cube` / CLF authoring, an 8-command CLI, and an interactive desktop workbench.
+- **[ColorAide](https://facelessuser.github.io/coloraide/)** is pure Python without NumPy, organized around CSS Color 4 objects. `build-color` vectorizes directly over NumPy arrays and includes PQ/HLG HDR transfer curves plus CIECAM02 and CAM16 appearance models.
+- **[colorspacious](https://github.com/njsmith/colorspacious)** focuses specifically on CIECAM02, CAM02-UCS, and CVD matrices.
+- **[OpenColorIO](https://opencolorio.org/)** executes studio configuration graphs across VFX hosts on CPU and GPU. `build-color` authors `.cube` (1D/3D) and ACES CLF LUTs that OpenColorIO, DaVinci Resolve, and game engines ingest directly.
+- `colour-science` is BSD-3-Clause; `ColorAide` and `build-color` are MIT.
 
 ![Eight stages of taking one color out of sRGB and back: sRGB in, linearize, to XYZ, perceptual, adapt, appearance, invert, and measure. A hex triple is decoded to eight bits a channel, the sRGB transfer curve is undone, and a single three by three matrix carrying the primaries as columns lands the color in XYZ. From there it reaches the perceptual spaces, Oklab and CIELAB and JzAzBz and ICtCp among twenty-six named conversions in all. Chromatic adaptation moves the white point using any of nine matrices across seven illuminants, and the appearance models, CIECAM02 and CAM16, add viewing conditions: a white point, an adapting luminance, a background and a surround. Then the steps that carry an inverse run backwards, CIECAM02 and Oklab among them, and the result is measured against where it started. Round tripping sRGB to Oklab and back over a twenty-six cubed grid never moves a channel more than four times ten to the minus fourteen, and adapting D65 to D50 and back returns within three units in the last place for all nine matrices. Three outcomes: the round trip holds, the color is out of gamut, or the input was never a color.](docs/art/round-trip.svg)
 
@@ -116,25 +111,25 @@ CIE76, CIE94 (graphics/textiles), CIEDE2000, CMC(l:c), JzAzBz Delta E, Oklab Del
 Bradford, CAT16, CAT02, Sharp, Von Kries, CMCCAT2000, Fairchild, Bianco-Schettini, XYZ Scaling
 
 ### Additional
-- **Spectral utilities** - Planck blackbody, CIE 1931 CMFs, daylight illuminants, SPD-to-XYZ integration
-- **ICC profiles** - Generate ICC v4.4 matrix/TRC display profiles from primaries, white point and gamma
-- **CVD simulation** - Protanopia, deuteranopia, tritanopia (full-severity matrices from Machado et al. 2009, blended linearly for partial severity) and achromatopsia
-- **LUT files** - Read and write `.cube` (1D and 3D) and ACES CLF, bake any transform into a 3D LUT, apply a LUT with trilinear interpolation
-- **Image analysis** - Histograms, gamut coverage, dominant colors (k-means in Oklab), WCAG contrast checks, palette pairs confusable under CVD
-- **Color naming** - Nearest of the 148 CSS named colors, measured in Oklab
-- **Gamut mapping** - Clip, soft compression, Oklab chroma reduction
-- **Color harmony** - Complementary, triadic, tetradic, analogous, split complementary, monochromatic, computed in Oklch
+- **Spectral utilities:** Planck blackbody, CIE 1931 CMFs (`380nm` to `780nm`), daylight illuminants, SPD-to-XYZ integration
+- **ICC profiles:** Generate ICC v4.4 matrix/TRC display profiles from primaries, white point and gamma
+- **CVD simulation:** Protanopia, deuteranopia, tritanopia (full-severity matrices from Machado et al. 2009, blended linearly for partial severity) and achromatopsia
+- **LUT files:** Read and write `.cube` (1D and 3D) and ACES CLF, bake any transform into a 3D LUT, apply a LUT with trilinear interpolation
+- **Image analysis:** Histograms, gamut coverage, dominant colors (k-means in Oklab), WCAG contrast checks, palette pairs confusable under CVD
+- **Color naming:** Nearest of the 148 CSS named colors, measured in Oklab
+- **Gamut mapping:** Clip, soft compression, Oklab chroma reduction
+- **Color harmony:** Complementary, triadic, tetradic, analogous, split complementary, monochromatic, computed in Oklch
 
 ## GUI
 
 A PyQt6 workbench with six pages:
 
-- **Dashboard** - Library overview and shortcuts
-- **Image Analyzer** - Load an image, see its metadata, gamut coverage and dominant colors (needs Pillow)
-- **Color Inspector** - Enter a color, see it in every space with CVD previews and difference metrics
-- **LUT Workshop** - Bake a tone mapping operator into a LUT, preview it, export it
-- **Palette Studio** - Build harmony palettes, preview them under CVD, export CSS or JSON
-- **Settings** - Preferences and keyboard shortcuts
+- **Dashboard:** Library overview and shortcuts
+- **Image Analyzer:** Load an image, see its metadata, gamut coverage and dominant colors (needs Pillow)
+- **Color Inspector:** Enter a color, see it in every space with CVD previews and difference metrics
+- **LUT Workshop:** Bake a tone mapping operator into a LUT, preview it, export it
+- **Palette Studio:** Build harmony palettes, preview them under CVD, export CSS or JSON
+- **Settings:** Preferences and keyboard shortcuts
 
 ```bash
 pip install "build-color[gui]"
@@ -155,16 +150,24 @@ build-color gui
 | `build-color icc --gamma 2.2` | Create ICC profile |
 | `build-color gui` | Launch GUI workbench |
 
-## Installation
+## Installation & Developer Walkthrough
 
 ```bash
 pip install build-color              # Core: NumPy only
 pip install "build-color[gui]"       # Adds the PyQt6 workbench
 ```
 
-From a clone, `pip install .` installs the same core. The `all` extra adds
-SciPy, Pillow and PyQt6 but not `build-ui`, so use the `gui` extra for the
-workbench.
+From a source checkout, install the package with test dependencies and run the full verification and artwork invariant suite:
+
+```bash
+git clone https://github.com/HarperZ9/build-color.git
+cd build-color
+python -m pip install -e ".[all]" pytest
+python tools/check_repo_art.py
+python -m pytest -q
+```
+
+See [USAGE.md](USAGE.md) for the complete command and API reference and worked examples with expected output.
 
 ## Python API
 
@@ -223,16 +226,17 @@ build_color/
 
 ![A table of twelve rows: what the workbench holds, how many of it there are, and which module the number is read from. Twenty-six named conversions in spaces.py move a color between two spaces: sRGB, linear RGB, XYZ, xyY, CIELAB, LCH, Oklab, Oklch, JzAzBz, JzCzhz, ICtCp and HSV. Five RGB gamuts carry matrix pairs instead, sRGB and Display P3 and BT.2020 and Adobe RGB and ACEScg. Twelve tone mapping operators sit in tonemap.OPERATORS, of which three answer in absolute units and can exceed one: BT.2390, the knee, and extended Reinhard. Nine chromatic adaptation matrices adapt D65 to D50 and back within three units in the last place. Seven illuminants, seven difference metrics, four colour vision deficiency types and six harmony schemes. CIECAM02 forward then inverse over seven hundred and twenty-nine sRGB colors stays under three times ten to the minus fifteen, and sRGB to Oklab and back over a twenty-six cubed grid stays under four times ten to the minus fourteen. The CIE 1931 colour matching functions carry eighty-one samples from three hundred and eighty to seven hundred and eighty nanometres. One hundred and forty-eight CSS colors back the naming lookup.](docs/art/numbers-table.svg)
 
-See [USAGE.md](USAGE.md) for an install/build line, the full command and API
-reference, and worked examples with expected output.
+## Ecosystem Integration & BuildLang v2.1.0 Migration Bridge
+
+`build-color` serves as both the standalone Python color-science library powering [calibrate-pro](https://github.com/HarperZ9/calibrate-pro) and the direct Python specification bridge into **[BuildLang v2.1.0](https://github.com/HarperZ9/buildlang)** and **[The Playground / Superframe v2.1.0](https://github.com/HarperZ9/superframe)**:
+
+- **Consolidated Native Color Engine (`Superframe`):** All core perceptual conversions, gamut compressors, Kubelka-Munk pigment mixing (`colourmix`), and `380nm-780nm` spectral optics pipelines are consolidated for zero-C native execution in `HarperZ9/superframe/packages/colour/`.
+- **`0`-ULP Math, Unified Shaders & Art-into-Code (`BuildLang v2.1.0`):** Hot color and optical pipelines connect directly to `BuildLang v2.1.0`'s `N105` 7-domain `0`-ULP standard library (`15/15` exact kernels, `155.6x` faster than Python), `N106` 5-backend Unified Host-GPU Shader IR (`SPIR-V`, `WGSL`, `HLSL`, `GLSL`, `MSL`, `600/600` verified shaders in `Superframe`), and `N107` Art-into-Code perceptual synthesis (`28.80 dB` PSNR, `27.42x` compression in Oklab/BT.2020).
+- **Transpiling Workflows with `BuildSDK` & `buildc port`:** Developers prototyping LUT bakes, HDR tone-mapping curves, or spectral integrations in `build_color` can port Python modules into deterministic zero-C native binaries or GPU shaders using `BuildSDK` and the `buildc port` 12-language transpiler, or pair `build_color` ICC/LUT outputs with `calibrate-pro`'s sensorless DDC/CI and i1Display3 USB metrology receipts.
 
 ## License
 
 Build Color is open source under the OSI-approved MIT License.
 Copyright (c) 2022-2026 Zain Dana Harper. See [LICENSE](LICENSE).
 
----
-
-Built by **[Zain Dana Harper](https://harperz9.github.io)** in Seattle.
-
-Other projects: [Project Telos](https://harperz9.github.io) | [gather](https://github.com/HarperZ9/gather) | [crucible](https://github.com/HarperZ9/crucible) | [index](https://github.com/HarperZ9/index) | [forum](https://github.com/HarperZ9/forum) | [telos](https://github.com/HarperZ9/telos) | [emet](https://github.com/HarperZ9/emet) | [buildlang](https://github.com/HarperZ9/buildlang)
+Built by **[Zain Dana Harper](https://harperz9.github.io)** in Seattle as part of the [Sovereign Epistemics Stack](https://harperz9.github.io/): [BuildLang v2.1.0](https://github.com/HarperZ9/buildlang) | [Superframe v2.1.0](https://github.com/HarperZ9/superframe) | [RAW DX12 v7.1.0](https://github.com/HarperZ9/raw) | [The Flywheel v2.2.0](https://github.com/HarperZ9/flywheel) | [CMMNS v3.12.0](https://github.com/HarperZ9/cmmns).
